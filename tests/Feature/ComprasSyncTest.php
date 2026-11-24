@@ -58,6 +58,18 @@ class ComprasSyncTest extends TestCase
         $this->assertNull($servicio->mapear($this->filaArticulo(['DESC_ADICIONAL' => '  ']), $this->syncedAt)['desc_adicional']);
     }
 
+    /** `CLASIFIC_ABC` es char(1): viene con espacios o vacío (hoy lo están los 5.242). */
+    public function test_la_clasificacion_abc_sale_de_clasific_abc(): void
+    {
+        $servicio = new ComprasArticuloSyncService;
+
+        $this->assertSame('A', $servicio->mapear($this->filaArticulo(['CLASIFIC_ABC' => 'A']), $this->syncedAt)['clasificacion']);
+        $this->assertSame('D', $servicio->mapear($this->filaArticulo(['CLASIFIC_ABC' => ' d ']), $this->syncedAt)['clasificacion'], 'En mayúscula y sin espacios');
+        $this->assertNull($servicio->mapear($this->filaArticulo(['CLASIFIC_ABC' => ' ']), $this->syncedAt)['clasificacion']);
+        $this->assertNull($servicio->mapear($this->filaArticulo(['CLASIFIC_ABC' => '']), $this->syncedAt)['clasificacion']);
+        $this->assertNull($servicio->mapear($this->filaArticulo(), $this->syncedAt)['clasificacion'], 'Sin la columna = sin clasificar');
+    }
+
     public function test_la_venta_estimada_sale_de_stock_seguridad(): void
     {
         $servicio = new ComprasArticuloSyncService;

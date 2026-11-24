@@ -156,6 +156,11 @@ class ReposicionService
                 $item['b'] = $bonificado;
             }
 
+            // Clasificación A/B/C/D que Compras carga a mano en RP. Ausente = sin clasificar.
+            if ($articulo->clasificacion !== null && $articulo->clasificacion !== '') {
+                $item['cl'] = $articulo->clasificacion;
+            }
+
             // Venta mensual cargada a mano en el ERP (en envases). Si está, el
             // tablero la usa en lugar del promedio de venta.
             if ($articulo->venta_estimada !== null && (float) $articulo->venta_estimada > 0) {

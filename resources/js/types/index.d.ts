@@ -653,6 +653,8 @@ export interface ArticuloReposicion {
     ve?: number
     /** Bonificado (viene sin cargo con otro producto): el texto del ERP que lo dice. Ausente si no lo es. */
     b?: string
+    /** Clasificación A/B/C/D que Compras carga en RP (`CLASIFIC_ABC`). Ausente si no está clasificado. */
+    cl?: string
 }
 
 /** Un depósito del ERP, para la botonera de stock. */

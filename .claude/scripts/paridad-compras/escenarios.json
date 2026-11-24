@@ -115,5 +115,34 @@
       "agrupar": false
     },
     "periodo": "ultimos6"
+  },
+  {
+    "nombre": "clasif_A_agrupada",
+    "f": {
+      "mesesObjetivo": 1.5,
+      "clasificacion": "A",
+      "agrupar": true
+    },
+    "periodo": "ultimos3"
+  },
+  {
+    "nombre": "clasif_B_sin_agrupar",
+    "f": {
+      "mesesObjetivo": 2,
+      "clasificacion": "B",
+      "agrupar": false,
+      "cubre": "no"
+    },
+    "periodo": "ultimos6"
+  },
+  {
+    "nombre": "clasif_sin",
+    "f": {
+      "mesesObjetivo": 1,
+      "clasificacion": "sin",
+      "agrupar": true,
+      "activo": "si"
+    },
+    "periodo": "todo"
   }
 ]

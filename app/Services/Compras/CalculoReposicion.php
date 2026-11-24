@@ -47,6 +47,8 @@ class CalculoReposicion
             // pasa por acá: la alerta declara los suyos en `config('compras.alerta')`.
             'agrupar' => false,
             'bonificados' => 'all',
+            // A, B, C, D o 'sin' (sin clasificar). 'all' = no filtra.
+            'clasificacion' => 'all',
         ];
     }
 
@@ -275,6 +277,15 @@ class CalculoReposicion
         }
         if ($f['bonificados'] === 'si' && ! $bonificado) {
             return false;
+        }
+
+        // Clasificación que Compras carga en RP (`cl`; ausente = sin clasificar). Es por artículo,
+        // como "activo": una fila agrupada pasa si algún artículo suyo tiene esa letra.
+        if ($f['clasificacion'] !== 'all') {
+            $clasificacion = $it['cl'] ?? 'sin';
+            if ($clasificacion !== $f['clasificacion']) {
+                return false;
+            }
         }
 
         $conStock = $this->stockDe($it, $f) > 0;

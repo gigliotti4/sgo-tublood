@@ -42,6 +42,11 @@ export interface FiltrosCompras {
      */
     bonificados: 'all' | 'no' | 'si'
     /**
+     * Clasificación A/B/C/D que Compras carga a mano en la ficha del artículo en RP (`cl` en el
+     * dataset). `sin` deja los que no tienen ninguna. No es el Pareto: ese se calcula solo.
+     */
+    clasificacion: 'all' | 'A' | 'B' | 'C' | 'D' | 'sin'
+    /**
      * `true` = unificar por GTIN (multimarca). El tablero abre en `false`, con
      * cada artículo en su fila: así lo pidió Compras el 9/10/2026 (se compra
      * por artículo, y cada uno tiene su proveedor). Agrupar es a pedido.
@@ -132,6 +137,7 @@ export const filtrosPorDefecto = (mesesObjetivo: number, ultimoMes: number, base
     depositos: base.depositos ?? [],
     agrupar: base.agrupar ?? false,
     bonificados: 'all',
+    clasificacion: 'all',
 })
 
 /**
@@ -172,6 +178,8 @@ const itemPasa = (it: ArticuloReposicion, f: FiltrosCompras): boolean => {
 
     if (f.bonificados === 'no' && it.b) return false
     if (f.bonificados === 'si' && !it.b) return false
+
+    if (f.clasificacion !== 'all' && (it.cl ?? 'sin') !== f.clasificacion) return false
 
     const conStock = stockDe(it, f) > 0
     if (f.stock === 'si' && !conStock) return false

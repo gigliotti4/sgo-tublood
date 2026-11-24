@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Log;
  * de que no le cambien una columna. Si el sync se rompe de golpe, empezar por
  * ahí; lo correcto a futuro es pedirles una vista.
  *
- * Se traen 10 de las 142 columnas. Refresh completo: no hay campos propios.
+ * Se traen 11 de las 142 columnas. Refresh completo: no hay campos propios.
  */
 class ComprasArticuloSyncService
 {
@@ -70,6 +70,7 @@ class ComprasArticuloSyncService
                    CANT_STOCK,
                    STOCK_SEGURIDAD,
                    AGRU_1,
+                   CLASIFIC_ABC,
                    GTIN,
                    SIN_STOCK,
                    ACTIVO,
@@ -100,6 +101,7 @@ class ComprasArticuloSyncService
             'cant_stock' => (float) ($fila['CANT_STOCK'] ?? 0),
             'venta_estimada' => $this->ventaEstimada($fila['STOCK_SEGURIDAD'] ?? null),
             'agru_1' => $this->texto($fila['AGRU_1'] ?? null),
+            'clasificacion' => $this->clasificacion($fila['CLASIFIC_ABC'] ?? null),
             // Crudo: los comodines los filtra el dataset, no la sync.
             'gtin' => $this->texto($fila['GTIN'] ?? null),
             'sin_stock' => $this->esSi($fila['SIN_STOCK'] ?? null),
@@ -124,6 +126,20 @@ class ComprasArticuloSyncService
         $valor = (float) $valor;
 
         return $valor > 0 ? $valor : null;
+    }
+
+    /**
+     * `CLASIFIC_ABC` es char(1): la letra que Compras le pone a mano al artículo (A, B, C o D).
+     *
+     * Vacío = sin clasificar (null). Se guarda la letra tal cual, en mayúscula, aunque no sea una
+     * de las cuatro: la botonera del tablero ofrece A–D y "Sin clasificar", pero un valor
+     * inesperado no se pierde ni se disfraza de "sin clasificar" en la base.
+     */
+    private function clasificacion(mixed $valor): ?string
+    {
+        $valor = mb_strtoupper(trim((string) $valor));
+
+        return $valor === '' ? null : mb_substr($valor, 0, 1);
     }
 
     /** El ERP usa char(1) 'S'/'N', y rellena con espacios. */

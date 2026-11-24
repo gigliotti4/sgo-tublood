@@ -209,6 +209,36 @@ class CalculoReposicionTest extends TestCase
         $this->assertCount(3, $calculo->filtrar($groups, ['hasta' => 2, 'agrupar' => true], self::MESES), 'Por defecto entran todos');
     }
 
+    public function test_el_filtro_de_clasificacion_es_por_articulo_y_sin_clasificar_es_una_opcion(): void
+    {
+        $groups = [
+            $this->grupo([$this->item(['c' => 'A', 'cl' => 'A', 'v' => [10, 10, 10]])], 'a:A'),
+            $this->grupo([$this->item(['c' => 'B', 'cl' => 'B', 'v' => [10, 10, 10]])], 'a:B'),
+            $this->grupo([$this->item(['c' => 'N', 'v' => [10, 10, 10]])], 'a:N'),
+            // Grupo mixto: pasa con la letra de cualquiera de sus artículos y suma solo ese.
+            $this->grupo([
+                $this->item(['c' => 'M1', 'cl' => 'A', 'v' => [10, 10, 10]]),
+                $this->item(['c' => 'M2', 'cl' => 'D', 'v' => [50, 50, 50]]),
+            ], 'g:MIXTO'),
+        ];
+
+        $calculo = new CalculoReposicion;
+        $ids = fn (string $clasif) => array_column(array_column(
+            $calculo->filtrar($groups, ['hasta' => 2, 'agrupar' => true, 'clasificacion' => $clasif], self::MESES),
+            'grupo',
+        ), 'id');
+
+        $this->assertSame(['a:A', 'g:MIXTO'], $ids('A'));
+        $this->assertSame(['a:B'], $ids('B'));
+        $this->assertSame([], $ids('C'));
+        $this->assertSame(['g:MIXTO'], $ids('D'));
+        $this->assertSame(['a:N'], $ids('sin'));
+        $this->assertCount(4, $calculo->filtrar($groups, ['hasta' => 2, 'agrupar' => true], self::MESES), 'Por defecto entran todos');
+
+        $mixto = $calculo->filtrar($groups, ['hasta' => 2, 'agrupar' => true, 'clasificacion' => 'D'], self::MESES)[0];
+        $this->assertSame(50.0, $mixto['promMensual'], 'El grupo mixto solo suma el artículo de esa clasificación');
+    }
+
     /** El producto que CRUZA el 80% de la facturación va en A. */
     public function test_pareto_el_que_cruza_el_ochenta_por_ciento_va_en_a(): void
     {

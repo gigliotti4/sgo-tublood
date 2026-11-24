@@ -125,16 +125,26 @@ const limpiar = () => {
     emit('limpiar')
 }
 
-const grupos: { clave: 'activo' | 'stock' | 'cubre' | 'pareto' | 'bonificados'; label: string; ayuda?: string; opciones: { v: string; t: string }[] }[] = [
+// ⚠️ "Bonificados" salió de la pantalla el 24/11/2026 (pedido de Compras): `filtros.bonificados` queda
+// siempre en "all". El filtro sigue existiendo en `lib/compras.ts` y en `CalculoReposicion` porque el
+// mail mensual lo usa (`config('compras.alerta')`), y la etiqueta "bonif." de la fila se mantiene.
+const grupos: { clave: 'activo' | 'stock' | 'cubre' | 'pareto' | 'clasificacion'; label: string; ayuda?: string; opciones: { v: string; t: string }[] }[] = [
     { clave: 'activo', label: 'Producto activo', opciones: [{ v: 'all', t: 'Todos' }, { v: 'si', t: 'Sí' }, { v: 'no', t: 'No' }] },
     { clave: 'stock', label: 'Con stock', opciones: [{ v: 'all', t: 'Todos' }, { v: 'si', t: 'Sí' }, { v: 'no', t: 'No' }] },
     { clave: 'cubre', label: 'Cubre el mes', opciones: [{ v: 'all', t: 'Todos' }, { v: 'si', t: 'Sí' }, { v: 'no', t: 'No' }, { v: 'sv', t: 'Sin venta' }] },
     { clave: 'pareto', label: 'Pareto (facturación)', opciones: [{ v: 'all', t: 'Total' }, { v: 'A', t: '80%' }, { v: 'B', t: '20%' }] },
     {
-        clave: 'bonificados',
-        label: 'Bonificados',
-        ayuda: 'Productos que el proveedor manda sin cargo junto con otro (en el ERP dicen «bonificado» en la descripción). No se compran.',
-        opciones: [{ v: 'all', t: 'Todos' }, { v: 'no', t: 'Excluir' }, { v: 'si', t: 'Solo' }],
+        clave: 'clasificacion',
+        label: 'Clasificación de productos',
+        ayuda: 'La letra que Compras le asigna a cada producto en su ficha de RP (campo «Clasificación ABC»). No es el Pareto: ese se calcula solo por facturación. Se actualiza con la sincronización.',
+        opciones: [
+            { v: 'all', t: 'Todos' },
+            { v: 'A', t: 'A' },
+            { v: 'B', t: 'B' },
+            { v: 'C', t: 'C' },
+            { v: 'D', t: 'D' },
+            { v: 'sin', t: 'Sin clasificar' },
+        ],
     },
 ]
 

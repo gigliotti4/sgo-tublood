@@ -518,6 +518,17 @@ class ComprasTest extends TestCase
         $this->assertArrayNotHasKey('b', $this->item($dataset, 'RE-1'));
     }
 
+    public function test_la_clasificacion_viaja_solo_si_esta_cargada(): void
+    {
+        $this->articulo('RE-CLAS', ['clasificacion' => 'B']);
+        $this->articulo('RE-SIN');
+
+        $dataset = $this->dataset();
+
+        $this->assertSame('B', $this->item($dataset, 'RE-CLAS')['cl']);
+        $this->assertArrayNotHasKey('cl', $this->item($dataset, 'RE-SIN'));
+    }
+
     public function test_la_venta_estimada_viaja_solo_si_esta_cargada(): void
     {
         $this->articulo('RE-NUEVO', ['venta_estimada' => 100]);
