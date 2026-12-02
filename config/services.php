@@ -35,6 +35,13 @@ return [
         ],
     ],
 
+    // Bot de Telegram para la foto diaria de pedidos pendientes (`pedidos:foto-diaria`).
+    // Sin token o sin chat el comando avisa y no manda nada.
+    'telegram' => [
+        'token' => env('TELEGRAM_BOT_TOKEN'),
+        'chat_id' => env('TELEGRAM_CHAT_ID'),
+    ],
+
     'rpsistemas' => [
         'base_url' => env('RPSISTEMAS_API_BASE_URL', 'https://api.comprobantesonline.com.ar/v2'),
         'token' => env('RPSISTEMAS_API_TOKEN'),

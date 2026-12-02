@@ -55,6 +55,12 @@ Schedule::command('compras:sync')->dailyAt('05:00')->when($erpConfigurado);
 // último que haya.
 Schedule::command('compras:alerta-cobertura')->monthlyOn(1, '08:00');
 
+// La foto diaria de pedidos pendientes por Telegram, todos los días a las 15:00 (hora de la app,
+// Argentina; pedido de Lucas del 2/12/2026, que primero había pedido las 08:00 de lunes a viernes).
+// Lee la vista de pedidos del ERP en el momento, por eso lleva el guard del ERP. Sin
+// TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID el comando avisa en el log y no manda nada.
+Schedule::command('pedidos:foto-diaria')->dailyAt('15:00')->when($erpConfigurado);
+
 Schedule::command('observaciones:alertas')->hourly();
 
 // La carga agregada de cada sector, que es otra pregunta que la de arriba: aquél
