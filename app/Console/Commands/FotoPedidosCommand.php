@@ -35,7 +35,7 @@ class FotoPedidosCommand extends Command
         {--chat= : Mandarla a este chat de Telegram en lugar del de la config (para probar)}
         {--formato=archivo : archivo (una sola imagen), album o ambos}';
 
-    protected $description = 'Manda por Telegram la foto de los pedidos pendientes (agendado todos los días a las 15:00)';
+    protected $description = 'Manda por Telegram la foto de los pedidos pendientes (agendado todos los días a las 15:00 y a las 19:00)';
 
     public function handle(PedidosPendientes $pedidos, FotoPedidosPng $foto, TelegramClient $telegram): int
     {
