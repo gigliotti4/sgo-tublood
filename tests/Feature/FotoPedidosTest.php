@@ -28,7 +28,7 @@ class FotoPedidosTest extends TestCase
         config([
             'services.telegram.token' => self::TOKEN,
             'services.telegram.chat_id' => '-1001',
-            'pedidos.filas' => 40,
+            'pedidos.filas' => 180,
             'pedidos.dias' => null,
         ]);
     }
@@ -131,22 +131,41 @@ class FotoPedidosTest extends TestCase
         $this->assertGreaterThan(300, $alto);
     }
 
-    public function test_manda_la_foto_al_chat_configurado(): void
+    public function test_por_defecto_manda_una_sola_imagen_con_todo_al_chat_configurado(): void
     {
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
         $this->conPedidos([$this->fila('50852', ['observacion' => 'URGENTE']), $this->fila('50847')]);
 
         $this->artisan('pedidos:foto-diaria')->assertExitCode(0);
 
+        // Un solo envío, y como archivo: como foto, Telegram la reduciría a 1280 px de alto.
         Http::assertSentCount(1);
         Http::assertSent(function (Request $request) {
-            $this->assertStringContainsString('/bot'.self::TOKEN.'/sendPhoto', $request->url());
+            $this->assertStringContainsString('/bot'.self::TOKEN.'/sendDocument', $request->url());
 
             $campos = collect($request->data())->pluck('contents', 'name');
 
             return $campos['chat_id'] === '-1001'
                 && $campos['caption'] === 'Pendientes: 2 · Urgentes: 1 · 03/12/2026'
-                && str_starts_with((string) $campos['photo'], "\x89PNG");
+                && str_starts_with((string) $campos['document'], "\x89PNG");
+        });
+    }
+
+    public function test_por_defecto_todas_las_filas_van_en_la_misma_imagen(): void
+    {
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
+        $this->conPedidos($this->muchas(55));
+
+        $this->artisan('pedidos:foto-diaria')->assertExitCode(0);
+
+        Http::assertSentCount(1);
+        Http::assertSent(function (Request $request) {
+            $png = collect($request->data())->pluck('contents', 'name')['document'];
+
+            // 55 renglones de 54 px más el encabezado: una sola imagen, sin cortar en páginas.
+            $this->assertGreaterThan(55 * 54, getimagesizefromstring($png)[1]);
+
+            return true;
         });
     }
 
@@ -195,7 +214,7 @@ class FotoPedidosTest extends TestCase
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
         $this->conPedidos($this->muchas(40));
 
-        $this->artisan('pedidos:foto-diaria')->assertExitCode(0);
+        $this->artisan('pedidos:foto-diaria', ['--formato' => 'album'])->assertExitCode(0);
 
         Http::assertSentCount(1);
         Http::assertSent(function (Request $request) {

@@ -17,10 +17,11 @@ use RuntimeException;
  * `config('services.telegram')`.
  *
  * Formatos (`--formato`):
- *  - `album` (el de siempre): la lista cortada en imágenes de ~18 filas, en un solo mensaje que se
- *    desliza. Telegram reduce las fotos a 1280 px de alto, así que una sola imagen larga llegaría
- *    ilegible. Si entra en una sola, sale como foto suelta.
- *  - `archivo`: la imagen completa, larga, como archivo sin comprimir (se abre y se amplía).
+ *  - `archivo` (el de siempre, confirmado por el cliente el 2/12/2026: "todo en una foto sola"): la
+ *    imagen completa, una sola y larga, mandada como archivo. ⚠️ Como *foto* Telegram la reduciría a
+ *    1280 px de alto y llegaría ilegible; como archivo llega sin comprimir y se abre y se amplía.
+ *  - `album`: la lista cortada en imágenes de ~18 filas, en un solo mensaje que se desliza. Si entra
+ *    en una sola, sale como foto suelta.
  *  - `ambos`: los dos, para compararlos.
  *
  * Manda siempre, aunque haya 0 pendientes: una foto diaria que a veces no llega se confunde con una
@@ -32,7 +33,7 @@ class FotoPedidosCommand extends Command
     protected $signature = 'pedidos:foto-diaria
         {--ver : Guardar las imágenes en storage/app/ (pedidos-foto*.png) sin mandar nada}
         {--chat= : Mandarla a este chat de Telegram en lugar del de la config (para probar)}
-        {--formato=album : album, archivo o ambos}';
+        {--formato=archivo : archivo (una sola imagen), album o ambos}';
 
     protected $description = 'Manda por Telegram la foto de los pedidos pendientes (agendado todos los días a las 15:00)';
 
@@ -41,7 +42,7 @@ class FotoPedidosCommand extends Command
         $formato = (string) $this->option('formato');
 
         if (! in_array($formato, ['album', 'archivo', 'ambos'], true)) {
-            $this->error("Formato desconocido: {$formato}. Usar album, archivo o ambos.");
+            $this->error("Formato desconocido: {$formato}. Usar archivo, album o ambos.");
 
             return Command::FAILURE;
         }
